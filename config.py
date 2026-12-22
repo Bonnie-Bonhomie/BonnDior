@@ -2,7 +2,7 @@
 import os
 
 DB_PATH = os.getenv("DB_PATH", "bonidior.db")
-ADMIN_KEY = os.getenv("ADMIN_KEY", "change-me")
+ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
 
 FREE_SHIPPING_FROM = 150_000   # naira

@@ -22,6 +22,12 @@ def list_products():
     return jsonify([dict(r) for r in db().execute("SELECT * FROM products WHERE active=1 ORDER BY id")])
 
 
+@bp.get("/admin")
+@admin_only
+def list_admin_products():
+    return jsonify([dict(r) for r in db().execute("SELECT * FROM products ORDER BY id")])
+
+
 @bp.get("/<int:pid>")
 def get_product(pid):
     r = db().execute("SELECT * FROM products WHERE id=? AND active=1", (pid,)).fetchone()

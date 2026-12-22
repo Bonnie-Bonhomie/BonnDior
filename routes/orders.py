@@ -79,6 +79,22 @@ def all_orders():
     return jsonify([order_view(r["id"]) for r in db().execute(q + " ORDER BY created_at DESC", args)])
 
 
+@bp.get("/admin/customers")
+@admin_only
+def all_customers():
+    rows = db().execute("""SELECT orders.email,
+                                  (SELECT name FROM orders latest
+                                   WHERE latest.email=orders.email
+                                   ORDER BY latest.created_at DESC, latest.rowid DESC LIMIT 1) name,
+                                  (SELECT phone FROM orders latest
+                                   WHERE latest.email=orders.email
+                                   ORDER BY latest.created_at DESC, latest.rowid DESC LIMIT 1) phone,
+                                  COUNT(*) order_count, SUM(total) total_spent,
+                                  MAX(created_at) last_order_at
+                           FROM orders GROUP BY orders.email ORDER BY last_order_at DESC""")
+    return jsonify([dict(r) for r in rows])
+
+
 @bp.patch("/admin/orders/<oid>/status")
 @admin_only
 def set_status(oid):

@@ -27,7 +27,9 @@ def admin_only(f):
     """Require the X-Admin-Key header to match ADMIN_KEY."""
     @wraps(f)
     def wrapper(*a, **kw):
-        if not secrets.compare_digest(request.headers.get("X-Admin-Key", ""), config.ADMIN_KEY):
+        provided = request.headers.get("X-Admin-Key", "")
+        # print(provided)
+        if not config.ADMIN_KEY or not secrets.compare_digest(provided, config.ADMIN_KEY):
             raise ApiError(401, "Invalid admin key")
         return f(*a, **kw)
     return wrapper
