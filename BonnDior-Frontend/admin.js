@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:5000/api";
+const API = "https://bonndior.onrender.com/api";
 const app = document.querySelector("#admin-app");
 const statuses = ["pending", "paid", "shipped", "delivered", "cancelled"];
 let adminKey = "";

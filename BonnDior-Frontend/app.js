@@ -1,7 +1,7 @@
 /* BoniDior front end: talks to the Flask API on the same origin (/api). */
-const BASEURL = "/api";
 
-const API = "http://127.0.0.1:5000/api";
+
+const API = "https://bonndior.onrender.com/api";
 const $ = (s) => document.querySelector(s);
 const money = (n) => "₦" + Number(n).toLocaleString("en-NG");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
