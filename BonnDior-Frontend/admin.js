@@ -6,6 +6,7 @@ let products = [];
 let orders = [];
 let customers = [];
 let activeSection = "overview";
+let loadingSection = "";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -14,7 +15,7 @@ const money = (value) => "₦" + Number(value || 0).toLocaleString("en-NG");
 const date = (value) => value ? new Date(value).toLocaleString() : "—";
 
 async function adminApi(path, options = {}) {
-  console.log(adminKey);
+  // console.log(adminKey);
   const response = await fetch(API + path, {
     method: options.method || "GET",
     headers: {
@@ -92,6 +93,11 @@ function inventoryRows() {
   </tr>`).join("");
 }
 
+function sectionContent(section, content) {
+  if (loadingSection !== section) return content;
+  return `<div class="admin-loading" role="status"><span class="admin-spinner" aria-hidden="true"></span><span>Loading ${section}…</span></div>`;
+}
+
 function renderAdmin(message = "") {
   const activeProducts = products.filter((product) => product.active).length;
   const lowStock = products.filter((product) => product.active && product.stock <= 5).length;
@@ -99,19 +105,19 @@ function renderAdmin(message = "") {
     <div class="admin-heading"><div><p class="eyebrow">Store management</p><h1>Admin dashboard</h1></div>
       <button class="text-btn" type="button" data-logout>Sign out</button></div>
     <nav class="admin-tabs" aria-label="Admin sections">
-      ${[["overview", "Overview"], ["products", "Products"], ["orders", "Orders"], ["customers", "Customers"], ["inventory", "Inventory"]].map(([key, title]) => `<button type="button" data-section="${key}" class="${activeSection === key ? "selected" : ""}" aria-current="${activeSection === key ? "page" : "false"}">${title}</button>`).join("")}
+      ${[["overview", "Overview"], ["products", "Products"], ["orders", "Orders"], ["customers", "Customers"], ["inventory", "Inventory"]].map(([key, title]) => `<button type="button" data-section="${key}" class="${activeSection === key ? "selected" : ""}" aria-current="${activeSection === key ? "page" : "false"}" ${loadingSection ? "disabled" : ""}>${title}</button>`).join("")}
     </nav>
     <section class="admin-section" data-admin-section="overview" ${activeSection !== "overview" ? "hidden" : ""}>
-      <div class="admin-stats">
+      ${sectionContent("overview", `<div class="admin-stats">
         <article class="admin-stat"><span>Active products</span><strong>${activeProducts}</strong></article>
         <article class="admin-stat"><span>Total orders</span><strong>${orders.length}</strong></article>
         <article class="admin-stat"><span>Customers</span><strong>${customers.length}</strong></article>
         <article class="admin-stat"><span>Low stock (5 or fewer)</span><strong>${lowStock}</strong></article>
       </div>
-      <div class="admin-card"><h2>Recent orders</h2><div class="admin-table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${orderRows()}</tbody></table></div></div>
+      <div class="admin-card"><h2>Recent orders</h2><div class="admin-table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${orderRows()}</tbody></table></div></div>`)}
     </section>
     <section class="admin-section" data-admin-section="products" ${activeSection !== "products" ? "hidden" : ""}>
-      <div class="admin-card"><h2>Products</h2><p class="admin-muted">Create, edit, or archive products. Archived items are removed from the storefront but remain in order history.</p>
+      ${sectionContent("products", `<div class="admin-card"><h2>Products</h2><p class="admin-muted">Create, edit, or archive products. Archived items are removed from the storefront but remain in order history.</p>
         <div class="admin-table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody>${productRows()}</tbody></table></div>
       </div>
       <div class="admin-card"><h2 id="product-form-title">Add a product</h2>
@@ -128,20 +134,22 @@ function renderAdmin(message = "") {
           <label class="admin-check"><input name="active" type="checkbox" checked> Active on storefront</label>
           <div class="admin-actions"><button class="btn" type="submit">Save product</button><button class="text-btn" type="reset">Clear form</button></div>
         </form>
-      </div>
+      </div>`)}
     </section>
     <section class="admin-section" data-admin-section="orders" ${activeSection !== "orders" ? "hidden" : ""}>
-      <div class="admin-card"><h2>Orders</h2><div class="admin-table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${orderRows()}</tbody></table></div></div>
+      ${sectionContent("orders", `<div class="admin-card"><h2>Orders</h2><div class="admin-table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${orderRows()}</tbody></table></div></div>`)}
     </section>
     <section class="admin-section" data-admin-section="customers" ${activeSection !== "customers" ? "hidden" : ""}>
-      <div class="admin-card"><h2>Customers</h2><p class="admin-muted">Customer records are summarized from checkout orders.</p><div class="admin-table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total spent</th></tr></thead><tbody>${customerRows()}</tbody></table></div></div>
+      ${sectionContent("customers", `<div class="admin-card"><h2>Customers</h2><p class="admin-muted">Customer records are summarized from checkout orders.</p><div class="admin-table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total spent</th></tr></thead><tbody>${customerRows()}</tbody></table></div></div>`)}
     </section>
     <section class="admin-section" data-admin-section="inventory" ${activeSection !== "inventory" ? "hidden" : ""}>
-      <div class="admin-card"><h2>Inventory</h2><p class="admin-muted">Update stock quantities. Products with five or fewer items are counted as low stock.</p><div class="admin-table-wrap"><table><thead><tr><th>Product</th><th>Available</th><th>New quantity</th><th></th></tr></thead><tbody>${inventoryRows()}</tbody></table></div></div>
+      ${sectionContent("inventory", `<div class="admin-card"><h2>Inventory</h2><p class="admin-muted">Update stock quantities. Products with five or fewer items are counted as low stock.</p><div class="admin-table-wrap"><table><thead><tr><th>Product</th><th>Available</th><th>New quantity</th><th></th></tr></thead><tbody>${inventoryRows()}</tbody></table></div></div>`)}
     </section>`;
 }
 
 async function loadAdminData() {
+  loadingSection = adminKey ? activeSection : "";
+  if (loadingSection) renderAdmin();
   const [productList, orderList, customerList] = await Promise.all([
     adminApi("/products/admin"),
     adminApi("/admin/orders"),
@@ -150,10 +158,40 @@ async function loadAdminData() {
   products = productList;
   orders = orderList;
   customers = customerList;
+  loadingSection = "";
   renderAdmin();
 }
 
+async function loadAdminSection(section) {
+  activeSection = section;
+  loadingSection = section;
+  renderAdmin();
+  try {
+    if (section === "overview") {
+      const [productList, orderList, customerList] = await Promise.all([
+        adminApi("/products/admin"),
+        adminApi("/admin/orders"),
+        adminApi("/admin/customers"),
+      ]);
+      products = productList;
+      orders = orderList;
+      customers = customerList;
+    } else if (section === "products" || section === "inventory") {
+      products = await adminApi("/products/admin");
+    } else if (section === "orders") {
+      orders = await adminApi("/admin/orders");
+    } else if (section === "customers") {
+      customers = await adminApi("/admin/customers");
+    }
+    loadingSection = "";
+    renderAdmin();
+  } catch (error) {
+    handleAdminError(error);
+  }
+}
+
 function handleAdminError(error) {
+  loadingSection = "";
   if (error.status === 401) {
     adminKey = "";
     products = [];
@@ -177,6 +215,9 @@ app.addEventListener("submit", async (event) => {
   const form = event.target;
   if (form.id === "admin-login-form") {
     adminKey = new FormData(form).get("key").trim();
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = "Signing in…";
     try {
       await loadAdminData();
     } catch (error) {
@@ -198,8 +239,10 @@ app.addEventListener("submit", async (event) => {
     active: values.has("active"),
   };
   try {
-    await updateProduct(product, id);
     activeSection = "products";
+    loadingSection = activeSection;
+    renderAdmin();
+    await updateProduct(product, id);
     await loadAdminData();
   } catch (error) {
     handleAdminError(error);
@@ -210,8 +253,7 @@ app.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.section) {
-    activeSection = button.dataset.section;
-    renderAdmin();
+    await loadAdminSection(button.dataset.section);
     return;
   }
   if (button.hasAttribute("data-logout")) {
@@ -242,6 +284,8 @@ app.addEventListener("click", async (event) => {
     if (button.dataset.deleteProduct) {
       const product = products.find((item) => item.id === Number(button.dataset.deleteProduct));
       if (!product || !confirm(`Archive "${product.name}" from the storefront?`)) return;
+      loadingSection = activeSection;
+      renderAdmin();
       await adminApi(`/products/${product.id}`, { method: "DELETE" });
       await loadAdminData();
     } else if (button.dataset.saveStock) {
@@ -249,12 +293,16 @@ app.addEventListener("click", async (event) => {
       const product = products.find((item) => item.id === Number(button.dataset.saveStock));
       const stock = Number(row.querySelector("[data-stock-input]").value);
       if (!product || !Number.isInteger(stock) || stock < 0) throw new Error("Enter a whole stock quantity of zero or more.");
-      await updateProduct({ ...product, stock }, product.id);
       activeSection = "inventory";
+      loadingSection = activeSection;
+      renderAdmin();
+      await updateProduct({ ...product, stock }, product.id);
       await loadAdminData();
     } else if (button.dataset.saveOrder) {
       const row = button.closest("[data-order-row]");
       const status = row.querySelector("[data-order-status]").value;
+      loadingSection = activeSection;
+      renderAdmin();
       await adminApi(`/admin/orders/${encodeURIComponent(button.dataset.saveOrder)}/status`, {
         method: "PATCH",
         body: { status },

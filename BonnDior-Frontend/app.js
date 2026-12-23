@@ -132,7 +132,7 @@ const pages = {
   },
 
   async order(app) {
-    let last = null; try { last = JSON.parse(store.get("bd_last")); } catch (e) {}
+    let last = null; try { last = JSON.parse(store.get("bd_last")); } catch (e) { }
     if (!last) { location.replace("index.html"); return; }
     try {
       const o = await api(`/orders/${encodeURIComponent(last.id)}?email=${encodeURIComponent(last.email)}`);
@@ -167,7 +167,7 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("DOMContentLoaded", async () => {
   $("#hd").innerHTML = `<a class="logo" href="index.html">Boni<span>Dior</span></a><nav><a class="hide" href="index.html">Home</a><a class="hide" href="index.html#shop">Shop</a><a href="admin.html">Admin</a><a class="cartbtn" href="cart.html">Cart <span class="badge" id="badge">0</span></a></nav>`;
   $("#ft").textContent = "© 2026 BoniDior. Crafted for those who carry style.";
-  loadCart().then((c) => c && setBadge(c.count)).catch(() => {});
+  loadCart().then((c) => c && setBadge(c.count)).catch(() => { });
   try { await pages[document.body.dataset.page]($("#app")); } catch (e) { $("#app").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
   wire();
 });
