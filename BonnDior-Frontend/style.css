@@ -11,6 +11,13 @@ nav>a:not(.cartbtn){position:relative;padding:4px 0;font-weight:500}
 nav>a:not(.cartbtn)::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--gold);transition:width .35s}
 nav>a:not(.cartbtn):hover::after{width:100%}
 .cartbtn{position:relative;padding:8px 18px;border:1px solid var(--line);border-radius:30px;background:var(--card);transition:.3s}.cartbtn:hover{border-color:var(--gold)}
+.search-toggle{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--card);transition:.3s}.search-toggle:hover{border-color:var(--gold);color:var(--gold)}
+.search-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.search-form{position:absolute;top:calc(100% + 10px);right:5vw;display:flex;align-items:center;gap:8px;width:min(420px,90vw);padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.search-form[hidden]{display:none}
+.search-form input{flex:1;min-width:0}
+.search-submit{padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}.search-submit:hover{background:var(--gold);color:#fff}
+.search-empty{grid-column:1/-1}
 .badge{position:absolute;top:-8px;right:-6px;background:var(--gold);color:#fff;font-size:12px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center}
 .bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.5)}}
 main{animation:fadein .6s both}@keyframes fadein{from{opacity:0;transform:translateY(16px)}}
@@ -61,6 +68,7 @@ input:focus,select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:30px;transition:transform .5s cubic-bezier(.2,1.4,.4,1);z-index:99;max-width:90vw}
 .toast.show{transform:translate(-50%,0)}.err{color:#c0392b;font-size:14px;margin-top:12px}
 @media(max-width:800px){.hero,.layout{grid-template-columns:1fr}nav{gap:14px}nav .hide{display:none}.two{grid-template-columns:1fr}.box{position:static}.item{grid-template-columns:70px 1fr}.item img{width:70px;height:70px}}
+@media(max-width:460px){header{padding-left:4vw;padding-right:4vw}nav{gap:8px}.cartbtn{padding:7px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .admin-page{max-width:1280px;min-height:70vh;margin:0 auto;padding:5vh 5vw}

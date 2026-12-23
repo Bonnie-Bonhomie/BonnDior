@@ -86,6 +86,28 @@ function renderProducts(list, local = false) {
     <div class="pinfo"><h3>${esc(p.name)}</h3><div class="tag">${esc(p.tagline)}</div><div class="row"><span class="price">${money(p.price)}</span><button class="add" ${local ? "disabled" : `data-add="${p.id}" ${p.stock < 1 ? "disabled" : ""}`}>${local ? "Unavailable" : p.stock < 1 ? "Sold out" : "Add to cart"}</button></div></div></div>`).join("");
 }
 
+function updateProductSearch(query) {
+  const grid = $("#grid");
+  if (!grid) return;
+  const term = query.trim().toLocaleLowerCase();
+  const cards = grid.querySelectorAll(".pcard");
+  let matches = 0;
+  cards.forEach((card) => {
+    const text = `${card.querySelector("h3").textContent} ${card.querySelector(".tag").textContent}`.toLocaleLowerCase();
+    card.hidden = !text.includes(term);
+    if (!card.hidden) matches++;
+  });
+  let status = grid.querySelector(".search-empty");
+  if (!status) {
+    status = document.createElement("p");
+    status.className = "empty search-empty";
+    status.setAttribute("role", "status");
+    grid.append(status);
+  }
+  status.hidden = matches > 0;
+  status.textContent = term ? `No products found for "${query.trim()}".` : "No products yet.";
+}
+
 const pages = {
   async home(app) {
     app.innerHTML = `<section class="hero"><div><div class="eyebrow">New Collection</div><h1>Carry elegance,<br>everywhere.</h1><p>Handcrafted handbags and backpacks designed to turn every entrance into a statement.</p><a class="btn" href="#shop">Shop the collection</a></div><div class="stage" id="stage"><img src="/images/hobo-front.jpg" alt="Crescent Monogram Hobo bag"></div></section>
@@ -93,10 +115,11 @@ const pages = {
     <section class="sec feat"><div class="reveal"><b>Free Delivery</b>On orders above ₦150,000</div><div class="reveal"><b>Premium Quality</b>Finished by skilled artisans</div><div class="reveal"><b>Easy Returns</b>7-day hassle-free returns</div></section>`;
     try {
       const list = await api("/products");
-      $("#grid").innerHTML = list.length ? renderProducts(list) : `<p class="empty">No products yet.</p>`;
+      $("#grid").innerHTML = renderProducts(list);
     } catch (e) {
       $("#grid").innerHTML = `<p class="empty" style="grid-column:1/-1">Showing our local collection. Online ordering is temporarily unavailable.</p>${renderProducts(LOCAL_PRODUCTS, true)}`;
     }
+    updateProductSearch($("#product-search").value);
   },
 
   async cart(app) {
@@ -165,7 +188,34 @@ document.addEventListener("click", async (e) => {
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
-  $("#hd").innerHTML = `<a class="logo" href="index.html">Boni<span>Dior</span></a><nav><a class="hide" href="index.html">Home</a><a class="hide" href="index.html#shop">Shop</a><a href="admin.html">Admin</a><a class="cartbtn" href="cart.html">Cart <span class="badge" id="badge">0</span></a></nav>`;
+  $("#hd").innerHTML = `<a class="logo" href="index.html">Bon<span>Dior</span></a><nav><a class="hide" href="index.html">Home</a><a class="hide" href="index.html#shop">Shop</a><a href="admin.html">Admin</a><button class="search-toggle" id="search-toggle" type="button" aria-label="Search products" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><a class="cartbtn" href="cart.html">Cart <span class="badge" id="badge">0</span></a></nav><form class="search-form" id="search-form" role="search" hidden><input id="product-search" type="search" placeholder="Search products..." aria-label="Search products"><button class="search-submit" type="submit">Search</button></form>`;
+  const searchForm = $("#search-form");
+  const searchInput = $("#product-search");
+  const searchToggle = $("#search-toggle");
+  searchInput.value = new URLSearchParams(location.search).get("q") || "";
+  searchToggle.addEventListener("click", () => {
+    searchForm.hidden = !searchForm.hidden;
+    searchToggle.setAttribute("aria-expanded", String(!searchForm.hidden));
+    if (!searchForm.hidden) searchInput.focus();
+  });
+  searchInput.addEventListener("input", () => updateProductSearch(searchInput.value));
+  searchForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const query = searchInput.value.trim();
+    if (document.body.dataset.page !== "home") {
+      location.href = `index.html${query ? `?q=${encodeURIComponent(query)}` : ""}#shop`;
+      return;
+    }
+    const url = new URL(location.href);
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    url.hash = "shop";
+    history.pushState({}, "", url);
+    updateProductSearch(query);
+    $("#shop").scrollIntoView({ behavior: "smooth" });
+    searchForm.hidden = true;
+    searchToggle.setAttribute("aria-expanded", "false");
+  });
   $("#ft").textContent = "© 2026 BoniDior. Crafted for those who carry style.";
   loadCart().then((c) => c && setBadge(c.count)).catch(() => { });
   try { await pages[document.body.dataset.page]($("#app")); } catch (e) { $("#app").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
