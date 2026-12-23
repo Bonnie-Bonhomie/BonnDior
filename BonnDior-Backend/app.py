@@ -1,6 +1,4 @@
-"""BoniDior entry point: builds the Flask app and serves the website from /static.
-Run:  ADMIN_KEY=your-secret flask --app app run --debug
-"""
+
 from flask import Flask, jsonify, send_from_directory
 
 import config

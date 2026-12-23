@@ -3,7 +3,10 @@ import os
 
 DB_PATH = os.getenv("DB_PATH", "bonidior.db")
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
-CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
+CORS_ORIGINS = os.getenv(
+    "CORS_ORIGINS",
+    "https://bonndior-frontend.onrender.com",
+)
 
 FREE_SHIPPING_FROM = 150_000   # naira
 SHIPPING_FEE = 3_500
